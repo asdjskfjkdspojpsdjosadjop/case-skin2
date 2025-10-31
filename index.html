@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone Case Opening — Aurora Revamp</title>
+  <style>
+    :root {
+      /* БАЗОВЫЕ ПЕРЕМЕННЫЕ (перезаписываются палитрой JS) */
+      --bg-start: #f7fbff;
+      --bg-end: #eef2ff;
+      --aurora-1: #60a5fa;
+      --aurora-2: #a78bfa;
+      --aurora-3: #f472b6;
+      --aurora-4: #34d399;
+      --text: #0b0f19;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --btn-text: #0b0f19;
+      --glass: rgba(255,255,255,0.72);
+      --glass-border: rgba(2,6,23,0.12);
+    }
+
+    html, body { height: 100%; }
+
+    /* Фон + аврора + зерно */
+    body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,0.9) 0%, transparent 60%),
+        radial-gradient(1400px 900px at 80% 90%, rgba(255,255,255,0.85) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-start), var(--bg-end));
+    }
+    body::before{
+      content: "";
+      position: fixed; inset: -20% -20% -20% -20%;
+      background: conic-gradient(from 0deg at 50% 50%, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-4), var(--aurora-1));
+      filter: blur(80px) saturate(220%) contrast(105%);
+      opacity: .72; /* Чуть ярче */
+      animation: aurora-rotate 18s linear infinite;
+      z-index: 0;
+    }
+    body::after{
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      opacity: .08; mix-blend-mode: soft-light;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.55"/></svg>');
+      background-size: 280px 280px;
+      animation: grain 1.4s steps(2) infinite;
+    }
+
+    @keyframes aurora-rotate{ to { transform: rotate(360deg); } }
+    @keyframes grain { 0% { transform: translate(0,0); } 100% { transform: translate(-10%, -10%); } }
+
+    /* Сцена */
+    .container{
+      position: relative; z-index: 2;
+      height: 100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap: 28px; padding: 24px;
+    }
+
+    .stage { position: relative; display:grid; place-items:center; }
+    .aura {
+      position: absolute; width: 560px; height: 560px; border-radius: 50%;
+      background:
+        radial-gradient(closest-side, color-mix(in oklab, var(--aurora-2) 82%, transparent), transparent 70%),
+        radial-gradient(closest-side, color-mix(in oklab, var(--aurora-1) 82%, transparent), transparent 65%),
+        radial-gradient(closest-side, color-mix(in oklab, var(--aurora-4) 78%, transparent), transparent 75%);
+      filter: blur(22px) saturate(200%) contrast(108%);
+      transform: translateY(-8px);
+      opacity: .98;
+    }
+
+    .case {
+      position: relative; z-index: 2; width: 400px; height: 480px;
+      display:flex; align-items:center; justify-content:center; font-size: 80px;
+      transition: transform .5s ease, opacity .4s ease;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{ transform: translateY(-6px) rotate(-1deg);} 50%{ transform: translateY(6px) rotate(1deg);} }
+
+    .case.shaking { animation: shake .09s linear infinite; }
+    @keyframes shake {
+      0%, 100% { transform: translate(0,0) rotate(0deg); }
+      25% { transform: translate(-9px,-6px) rotate(-3deg); }
+      50% { transform: translate(8px,6px) rotate(3deg); }
+      75% { transform: translate(-6px,7px) rotate(-2deg); }
+    }
+
+    .case.hidden { opacity: 0; transform: scale(.6); }
+
+    .case-img { width: 100%; height: 100%; object-fit: contain; border-radius: 24px; }
+    .loading { color: var(--text); font-size: 16px; text-align:center; margin-top: 10px; opacity:.75; }
+
+    /* Кнопка */
+    .open-btn{
+      --ring: linear-gradient(90deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-4));
+      position: relative; border: none; cursor: pointer; isolation: isolate;
+      padding: 18px 72px; border-radius: 999px; font-weight: 900; font-size: 32px; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--btn-text);
+      background: var(--glass);
+      box-shadow: 0 18px 46px rgba(2,6,23,.12), inset 0 0 0 1px var(--glass-border);
+    }
+    .open-btn::before{ content:""; position:absolute; inset:-3px; border-radius:inherit; z-index:-1; background: var(--ring); filter: blur(4px) saturate(180%); opacity:1; animation: hue 7s linear infinite; }
+    .open-btn::after{ content:""; position:absolute; inset:2px; border-radius:inherit; background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.38)); box-shadow: inset 0 0 0 1px rgba(2,6,23,.06); }
+    @keyframes hue { to { filter: hue-rotate(360deg) blur(4px) saturate(180%); } }
+    .open-btn:hover{ transform: translateY(-2px) scale(1.03); }
+    .open-btn:active{ transform: translateY(0) scale(.995); }
+    .open-btn.hidden{ opacity:0; pointer-events:none; transition: opacity .25s ease; }
+
+    /* Результат телефона */
+    .phone-result{ position:absolute; top:50%; left:50%; transform: translate(-50%, -50%) scale(.8); opacity:0; z-index:5; text-align:center; transition: all .8s cubic-bezier(.68,-0.55,.265,1.55); }
+    .phone-result.show{ transform: translate(-50%, -50%) scale(1); opacity:1; }
+
+    .phone-display{ width: 210px; height: 420px; margin: 0 auto 18px; border-radius: 32px; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, #050b15, #111827); box-shadow: 0 24px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08); animation: tilt 5s ease-in-out infinite; }
+    @keyframes tilt { 0%,100%{ transform: rotate(-1.8deg);} 50%{ transform: rotate(1.8deg);} }
+
+    .phone-img{ height:100%; object-fit: contain; border-radius: 30px; }
+    .phone-name{ font-size: 40px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 8px 28px rgba(0,0,0,.45); }
+
+    .insights-btn{ background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0b0f19; border: none; padding: 16px 48px; font-size: 22px; font-weight: 800; letter-spacing: .1em; border-radius: 16px; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.35); transition: transform .2s ease, box-shadow .2s ease; }
+    .insights-btn:hover{ transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0,0,0,.45); }
+
+    /* Иконки/конфетти */
+    .phone-emoji{ position:absolute; width: 48px; height: 48px; pointer-events:none; z-index:10; will-change: transform, opacity; }
+    .phone-emoji img{ width:100%; height:100%; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,.35)); }
+    .confetti{ position:absolute; width: 10px; height: 10px; pointer-events:none; z-index:15; }
+
+    /* Удалён UI переключения тем */
+  </style>
+</head>
+<body>
+  <!-- СВИТЧЕР ТЕМ УДАЛЁН → Цвета выбираются случайно при каждой загрузке -->
+  <div class="container">
+    <div class="stage">
+      <div class="aura"></div>
+      <div class="case" id="case">
+        <img src="https://i.ibb.co/Rp38pGG5/20251027-1508-Apple-simple-compose-01k8jzxmvgew9b8fadxvjtcwtb-removebg-preview.png"
+             alt="Case" class="case-img" id="caseImg"
+             onerror="this.style.display='none'; this.parentElement.innerHTML='📦';"
+             onload="this.parentElement.querySelector('.loading')?.remove();">
+        <div class="loading">Загрузка...</div>
+      </div>
+    </div>
+
+    <button class="open-btn" id="openBtn">OPEN</button>
+
+    <div class="phone-result" id="phoneResult">
+      <div class="phone-display">
+        <img class="phone-img" id="phoneImg"
+             src="https://i.ibb.co/0ynyzXSP/i-Phone-17-Pro-Max-removebg-preview.png"
+             alt="iPhone" referrerpolicy="no-referrer"
+             onerror="this.style.display='none'; this.parentElement.innerHTML='📱';">
+      </div>
+      <div class="phone-name" id="phoneName"></div>
+      <button class="insights-btn" onclick="alert('Анализ характеристик iPhone!')">GET INSIGHTS</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== НАСЫЩЁННЫЕ ПАЛИТРЫ (усиленныe) =====
+    const PALETTES = [
+      {
+        name: 'Pink Blaze',
+        vars: {
+          bgStart: '#fff0f8', bgEnd: '#ffe1f1',
+          a1: '#ff1f9d',
+          a2: '#ff63cc',
+          a3: '#ff9adf',
+          a4: '#ff2d5e',
+          accent: '#ff1f9d', accent2: '#ff63cc'
+        },
+        confetti: ['#ff1f9d','#ff63cc','#ff2d5e','#ffd1e8','#ffffff']
+      },
+      {
+        name: 'Royal Violet',
+        vars: {
+          bgStart: '#f2ecff', bgEnd: '#e7dbff',
+          a1: '#6f2dff',
+          a2: '#8f6bff',
+          a3: '#5b21b6',
+          a4: '#3b82f6',
+          accent: '#6f2dff', accent2: '#8f6bff'
+        },
+        confetti: ['#6f2dff','#8f6bff','#5b21b6','#3b82f6','#e9d5ff']
+      },
+      {
+        name: 'Red Inferno',
+        vars: {
+          bgStart: '#fff0f0', bgEnd: '#ffe0e0',
+          a1: '#ff2020',
+          a2: '#ff5858',
+          a3: '#ff7a00',
+          a4: '#ffc233',
+          accent: '#ff2020', accent2: '#ff7a00'
+        },
+        confetti: ['#ff2020','#ff5858','#ff7a00','#ffc233','#ffffff']
+      }
+    ];
+
+    // Применение палитры к CSS-переменным
+    function setPalette(idx){
+      if (idx < 0 || idx >= PALETTES.length) return;
+      const theme = PALETTES[idx];
+      const r = document.documentElement;
+      r.style.setProperty('--bg-start', theme.vars.bgStart);
+      r.style.setProperty('--bg-end', theme.vars.bgEnd);
+      r.style.setProperty('--aurora-1', theme.vars.a1);
+      r.style.setProperty('--aurora-2', theme.vars.a2);
+      r.style.setProperty('--aurora-3', theme.vars.a3);
+      r.style.setProperty('--aurora-4', theme.vars.a4);
+      r.style.setProperty('--accent', theme.vars.accent);
+      r.style.setProperty('--accent-2', theme.vars.accent2);
+      window.__CONFETTI_COLORS__ = theme.confetti;
+      document.title = `iPhone Case Opening — ${theme.name}`;
+    }
+
+    // ===== ДАННЫЕ =====
+    const phone = { name: 'iPhone 17 Pro Max', emoji: '📱' };
+
+    // Иконки Apple, которыми заменяем стикеры телефонов
+    const APPLE_ICONS = [
+      'https://i.ibb.co/Rp07G2hN/apple-xxl-4.png',
+      'https://i.ibb.co/tMbD1cXg/apple-xxl-3.png',
+      'https://i.ibb.co/4ZtmjWbB/apple-xxl-2.png',
+      'https://i.ibb.co/DPpLd59V/apple-xxl-1.png',
+      'https://i.ibb.co/0yk6XSCS/apple-xxl.png'
+    ];
+
+    const openBtn = document.getElementById('openBtn');
+    const caseElement = document.getElementById('case');
+    const phoneResult = document.getElementById('phoneResult');
+    const phoneName = document.getElementById('phoneName');
+
+    openBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      openCase();
+    });
+
+    function openCase(){
+      openBtn.classList.add('hidden');
+      caseElement.classList.add('shaking');
+      createAppleIcons();
+
+      setTimeout(()=>{
+        caseElement.classList.add('hidden');
+        phoneName.textContent = phone.name;
+        setTimeout(()=>{
+          phoneResult.classList.add('show');
+          createConfetti();
+        }, 120);
+      }, 520);
+    }
+
+    // === ВМЕСТО ЭМОДЗИ — Логотипы Apple ===
+    function createAppleIcons(){
+      const container = document.querySelector('.container');
+      for (let i=0;i<30;i++){
+        setTimeout(()=>{
+          const wrapper = document.createElement('div');
+          wrapper.className = 'phone-emoji';
+          const img = document.createElement('img');
+          img.src = APPLE_ICONS[Math.floor(Math.random()*APPLE_ICONS.length)];
+          img.alt = 'Apple';
+          img.referrerPolicy = 'no-referrer';
+          wrapper.appendChild(img);
+
+          const rect = caseElement.getBoundingClientRect();
+          wrapper.style.left = rect.left + rect.width/2 + 'px';
+          wrapper.style.top  = rect.top + rect.height/2 + 'px';
+          document.querySelector('.container').appendChild(wrapper);
+
+          const angle = (Math.random()*360)*Math.PI/180;
+          const velocity = 240 + Math.random()*360;
+          const vx = Math.cos(angle)*velocity;
+          const vy = Math.sin(angle)*velocity - 240;
+          animateEmoji(wrapper, vx, vy);
+        }, i*14);
+      }
+    }
+
+    function animateEmoji(el, vx, vy){
+      let x = parseFloat(el.style.left);
+      let y = parseFloat(el.style.top);
+      let rotation = 0; const gravity = 820; let opacity = 1;
+      function update(){
+        x += vx*0.016; y += vy*0.016 + 0.5*gravity*0.016*0.016; vy += gravity*0.016;
+        rotation += 520*0.016; opacity -= 0.016*0.45;
+        el.style.left = x+'px'; el.style.top = y+'px';
+        el.style.transform = `rotate(${rotation}deg)`; el.style.opacity = Math.max(0, opacity);
+        if (opacity>0 && y < window.innerHeight) requestAnimationFrame(update); else el.remove();
+      }
+      requestAnimationFrame(update);
+    }
+
+    function createConfetti(){
+      const colors = (window.__CONFETTI_COLORS__ && window.__CONFETTI_COLORS__.length) ? window.__CONFETTI_COLORS__ : ['#34f5c5','#7c4dff','#00e6ff','#ff4db8','#ffe14d'];
+      const container = document.querySelector('.container');
+      for (let i=0;i<110;i++){
+        setTimeout(()=>{
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+          confetti.style.left = '50%'; confetti.style.top = '30%';
+          container.appendChild(confetti);
+          const angle = (Math.random()*360)*Math.PI/180;
+          const velocity = 340 + Math.random()*420;
+          const vx = Math.cos(angle)*velocity;
+          const vy = Math.sin(angle)*velocity - 320;
+          animateConfetti(confetti, vx, vy);
+        }, i*9);
+      }
+    }
+
+    function animateConfetti(confetti, vx, vy){
+      let x = window.innerWidth/2; let y = window.innerHeight*0.3; let rotation = 0; const gravity = 640; let opacity = 1;
+      function update(){
+        x += vx*0.016; y += vy*0.016 + 0.5*gravity*0.016*0.016; vy += gravity*0.016;
+        rotation += 1000*0.016; opacity -= 0.016*0.28;
+        confetti.style.left = x+'px'; confetti.style.top = y+'px';
+        confetti.style.transform = `rotate(${rotation}deg)`; confetti.style.opacity = Math.max(0, opacity);
+        if(opacity>0 && y < window.innerHeight+120) requestAnimationFrame(update); else confetti.remove();
+      }
+      requestAnimationFrame(update);
+    }
+
+    // ===== ИНИЦИАЛИЗАЦИЯ: БЕЗ СВИТЧЕРА/АНИМАЦИИ ПЕРЕКЛЮЧЕНИЯ =====
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Случайная насыщенная тема при каждом запуске (не повторяем предыдущую)
+      const prev = Number(localStorage.getItem('themeIdx'));
+      let idx = Math.floor(Math.random()*PALETTES.length);
+      if (!Number.isNaN(prev) && PALETTES.length > 1) {
+        let guard = 10;
+        while (idx === prev && guard--) idx = Math.floor(Math.random()*PALETTES.length);
+      }
+      setPalette(idx);
+      localStorage.setItem('themeIdx', String(idx));
+    });
+
+    // ===== МИНИ САМОПРОВЕРКИ =====
+    try {
+      console.assert(typeof setPalette === 'function', 'setPalette не определён');
+      console.assert(Array.isArray(PALETTES) && PALETTES.length === 3, 'Должно быть 3 палитры');
+      console.log('[Self-test] OK');
+    } catch (e) {
+      console.error('[Self-test] Ошибка:', e);
+    }
+  </script>
+</body>
+</html>
